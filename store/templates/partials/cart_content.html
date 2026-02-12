@@ -1,0 +1,55 @@
+{% load cart_tags %}
+{% if cart_items %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Cart Items -->
+    <div class="lg:col-span-2 space-y-4">
+        {% for item in cart_items %}
+        {% include 'partials/cart_item.html' %}
+        {% endfor %}
+    </div>
+    
+    <!-- Cart Summary -->
+    <div class="lg:col-span-1">
+        <div class="bg-gray-50 rounded-lg p-6 sticky top-4">
+            <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+            
+            <div class="space-y-2 mb-4">
+                <div class="flex justify-between">
+                    <span>Subtotal</span>
+                    <span>R{{ cart_total }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Delivery</span>
+                    <span class="text-gray-500">Calculated at checkout</span>
+                </div>
+            </div>
+            
+            <div class="border-t pt-4 mb-6">
+                <div class="flex justify-between text-lg font-bold">
+                    <span>Total</span>
+                    <span>R{{ cart_total }}</span>
+                </div>
+            </div>
+            
+            <a href="{% url 'store:checkout' %}" class="block w-full bg-green-600 text-white text-center py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                Proceed to Checkout
+            </a>
+            
+            <p class="text-sm text-gray-500 mt-4 text-center">
+                Items are reserved for 15 minutes
+            </p>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-12">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+    </svg>
+    <h2 class="text-xl font-semibold mb-2">Your cart is empty</h2>
+    <p class="text-gray-500 mb-6">Add some fresh produce to get started</p>
+    <a href="{% url 'store:product_list' %}" class="inline-block bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+        Continue Shopping
+    </a>
+</div>
+{% endif %}

@@ -1,0 +1,115 @@
+{% extends 'store/base.html' %}
+{% load cart_tags %}
+
+{% block content %}
+<!-- Hero Section - Clean minimal like Homtini -->
+<div class="bg-green-800 text-white py-16 px-8 mb-8 text-center">
+    <h1 class="text-5xl font-bold mb-4 tracking-tight">Fresh from Homtini Farm</h1>
+    <p class="text-xl mb-8 max-w-2xl mx-auto text-green-100">Fresh, local and regeneratively grown produce from Rheenendal</p>
+    <a href="#products" class="inline-block bg-white text-green-800 px-8 py-3 rounded-full font-semibold hover:bg-green-100 transition shadow-lg">
+        Shop Our Produce
+    </a>
+</div>
+
+<!-- Featured Products - Moved to top -->
+<div id="products" class="mb-12">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold text-gray-800">Our Produce</h2>
+        <a href="{% url 'store:product_list' %}" class="text-green-700 hover:text-green-800 font-semibold">
+            View All &rarr;
+        </a>
+    </div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for product in featured_products %}
+        {% include 'partials/product_card.html' with product=product %}
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Categories -->
+<div class="mb-12">
+    <h2 class="text-2xl font-bold mb-4 text-gray-800">Browse by Category</h2>
+    <div class="flex flex-wrap gap-3">
+        {% for category in categories %}
+        <a href="{% url 'store:category' category.slug %}" class="bg-green-50 text-green-800 px-5 py-2 rounded-full hover:bg-green-100 transition border border-green-200">
+            {{ category.name }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Collapsible About Section -->
+<div x-data="{ open: false }" class="bg-white rounded-lg shadow-sm border border-gray-200 mb-12 overflow-hidden">
+    <button @click="open = !open" class="w-full px-8 py-6 flex justify-between items-center bg-green-50 hover:bg-green-100 transition">
+        <div class="flex items-center gap-4">
+            <div class="bg-green-700 text-white rounded-full w-12 h-12 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div class="text-left">
+                <h2 class="text-xl font-bold text-gray-800">About Homtini Farm</h2>
+                <p class="text-gray-600 text-sm">100% Organic • Community Driven • Regenerative Farming</p>
+            </div>
+        </div>
+        <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+        <svg x-show="open" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+    
+    <div x-show="open" x-transition class="px-8 py-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-lg font-bold text-green-700 mb-2">100% Organic</h3>
+                    <p class="text-gray-600">Because of our healthy, diverse soil, our produce is outstanding in terms of taste and nutrition.</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold text-green-700 mb-2">Community Driven</h3>
+                    <p class="text-gray-600">Women from the local community work on the farm. Umthombo Trust co-exists with Homtini Farm.</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold text-green-700 mb-2">Regenerative Farming</h3>
+                    <p class="text-gray-600">Nguni cattle move through the outer fields in a carefully planned regeneration pattern, building soil and ecosystems.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-center">
+                <div class="text-center bg-green-50 rounded-lg p-8">
+                    <div class="bg-green-700 rounded-full w-24 h-24 mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-3xl font-bold text-white">100%</span>
+                    </div>
+                    <p class="text-lg font-semibold text-gray-800">Self-Certified Organic</p>
+                    <p class="text-sm text-gray-600 mt-2">We make a promise to our valued customers that we adhere to organic practices.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Why Choose Organic - Collapsible -->
+<div x-data="{ open: false }" class="bg-green-50 rounded-lg border border-green-200 overflow-hidden">
+    <button @click="open = !open" class="w-full px-8 py-6 flex justify-between items-center hover:bg-green-100 transition">
+        <div>
+            <h2 class="text-xl font-bold text-green-800">Why Choose Organic?</h2>
+            <p class="text-green-700 text-sm mt-1">Learn about the benefits of organic produce</p>
+        </div>
+        <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+        <svg x-show="open" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+    
+    <div x-show="open" x-transition class="px-8 py-6 border-t border-green-200">
+        <p class="text-gray-700 mb-4">Organically produced fruit contains up to <span class="font-bold text-green-700">68% more antioxidants</span>, and lower concentrations of pesticides and toxic heavy metals than non-organic produce.</p>
+        <p class="text-gray-700">At Homtini we apply our homemade organic compost and woodchip mulch to our crops and only spray compost tea made from our compost. Our clean-up crew of ducks performs most of the pest management and fertilisation work in the field.</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+<form
+    class="rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3"
+    hx-post="{% url 'store:pos_weight_sell' variant.id %}"
+    hx-target="#pos-status"
+    hx-swap="outerHTML"
+>
+    <div class="flex items-center justify-between">
+        <div>
+            <p class="text-[0.7rem] uppercase tracking-[0.2em] text-emerald-700">By Weight</p>
+            <p class="text-base font-semibold text-emerald-900">{{ variant.name }}</p>
+        </div>
+        <span class="text-lg font-bold text-emerald-900">R{{ variant.price }}/{{ variant.product.unit_type }}</span>
+    </div>
+    <div class="mt-3 flex items-center gap-2">
+        <input
+            type="number"
+            name="weight"
+            step="0.001"
+            min="0.001"
+            placeholder="Weight"
+            class="w-full rounded-lg border border-emerald-200 px-3 py-2 text-sm text-slate-900 focus:border-emerald-400 focus:ring-emerald-300"
+            {% if not variant.pos_can_sell %}disabled{% endif %}
+            required
+        >
+        <span class="text-sm font-semibold text-emerald-800">{{ variant.product.unit_type }}</span>
+        <button
+            type="submit"
+            class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition"
+            {% if not variant.pos_can_sell %}disabled{% endif %}
+        >
+            Sell
+        </button>
+    </div>
+    {% if not variant.pos_can_sell %}
+    <p class="mt-2 text-xs text-emerald-700/70">Out of stock.</p>
+    {% endif %}
+</form>

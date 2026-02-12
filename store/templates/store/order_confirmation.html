@@ -1,0 +1,79 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order Confirmed - Homtini Farm{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-lg shadow-sm p-8">
+        <div class="text-center mb-8">
+            <div class="mx-auto mb-4 h-12 w-12 rounded-full bg-green-100 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-bold">Thank you for your order</h1>
+            <p class="text-gray-600 mt-2">Order #{{ order.id }} has been received.</p>
+        </div>
+
+        <div class="border rounded-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Order Details</h2>
+            <div class="space-y-3">
+                {% for line in order.lines.all %}
+                <div class="flex justify-between text-sm">
+                    <div>
+                        <p class="font-medium">{{ line.product_name }}</p>
+                        <p class="text-gray-500">
+                            {{ line.variant_name }}
+                            {% if line.weight_sold %}
+                                ({{ line.weight_sold }} {% if line.variant %}{{ line.variant.product.unit_type }}{% else %}kg{% endif %})
+                            {% else %}
+                                x{{ line.quantity }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <span>R{{ line.line_total }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="border-t pt-4 mt-4 space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span>Subtotal</span>
+                    <span>R{{ order.subtotal }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Delivery</span>
+                    <span>R{{ order.delivery_fee }}</span>
+                </div>
+            </div>
+
+            <div class="border-t pt-4 mt-4">
+                <div class="flex justify-between text-lg font-bold">
+                    <span>Total</span>
+                    <span>R{{ order.total }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 rounded-lg p-6 mb-6">
+            <h3 class="text-lg font-semibold mb-2">Fulfillment</h3>
+            {% if order.fulfillment_method == 'pickup' %}
+            <p class="text-gray-600">Market pickup. We'll contact you with pickup details.</p>
+            {% else %}
+            <p class="text-gray-600">Local delivery to {{ order.delivery_zone.name }}.</p>
+            {% endif %}
+        </div>
+
+        <div class="bg-gray-50 rounded-lg p-6 mb-6">
+            <h3 class="text-lg font-semibold mb-2">Payment</h3>
+            <p class="text-gray-600">Please pay by EFT or Cash on Delivery. We will send instructions via email.</p>
+        </div>
+
+        <div class="text-center">
+            <a href="{% url 'store:product_list' %}" class="inline-block bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                Continue Shopping
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

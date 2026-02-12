@@ -1,0 +1,12 @@
+{% extends 'store/base.html' %}
+{% load cart_tags %}
+
+{% block title %}Your Cart - Homtini Farm{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-8">Your Cart</h1>
+
+<div id="cart-content">
+    {% include 'partials/cart_content.html' %}
+</div>
+{% endblock %}

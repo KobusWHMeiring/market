@@ -1,0 +1,21 @@
+<div id="variant-btn-{{ variant.id }}">
+    <button
+        type="button"
+        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-left transition {% if variant.pos_in_stock %}bg-slate-900 text-white hover:bg-slate-800{% else %}bg-slate-100 text-slate-400 cursor-not-allowed{% endif %}"
+        hx-post="{% url 'store:pos_sell' variant.id %}"
+        hx-target="#variant-btn-{{ variant.id }}"
+        hx-swap="outerHTML"
+        {% if not variant.pos_in_stock %}disabled{% endif %}
+    >
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-[0.7rem] uppercase tracking-[0.2em] opacity-80">{{ variant.product.name }}</p>
+                <p class="text-base font-semibold">{{ variant.name }}</p>
+            </div>
+            <span class="text-lg font-bold">R{{ variant.price }}</span>
+        </div>
+        <p class="text-xs mt-2 {% if variant.pos_in_stock %}text-emerald-200{% else %}text-slate-500{% endif %}">
+            Consumes {{ variant.stock_consumption }} {{ variant.product.unit_type }}
+        </p>
+    </button>
+</div>

@@ -1,0 +1,161 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout - Homtini Farm{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-2">
+        <h1 class="text-3xl font-bold mb-6">Checkout</h1>
+
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h2 class="text-xl font-semibold mb-4">Contact Information</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Full name</label>
+                        <input type="text" name="customer_name" value="{{ form.customer_name.value|default:'' }}" required class="w-full rounded-md border-gray-300 focus:border-green-500 focus:ring-green-500">
+                        {% if form.customer_name.errors %}
+                        <p class="text-sm text-red-600 mt-1">{{ form.customer_name.errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" name="customer_email" value="{{ form.customer_email.value|default:'' }}" required class="w-full rounded-md border-gray-300 focus:border-green-500 focus:ring-green-500">
+                        {% if form.customer_email.errors %}
+                        <p class="text-sm text-red-600 mt-1">{{ form.customer_email.errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                        <input type="text" name="customer_phone" value="{{ form.customer_phone.value|default:'' }}" required class="w-full rounded-md border-gray-300 focus:border-green-500 focus:ring-green-500">
+                        {% if form.customer_phone.errors %}
+                        <p class="text-sm text-red-600 mt-1">{{ form.customer_phone.errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h2 class="text-xl font-semibold mb-4">Delivery Method</h2>
+                <div class="space-y-3">
+                    <label class="flex items-center space-x-3">
+                        <input type="radio" name="fulfillment_method" value="pickup" {% if form.fulfillment_method.value == 'pickup' or not form.fulfillment_method.value %}checked{% endif %} class="text-green-600 focus:ring-green-500">
+                        <span>Market Pickup (Free)</span>
+                    </label>
+                    <label class="flex items-center space-x-3">
+                        <input type="radio" name="fulfillment_method" value="delivery" {% if form.fulfillment_method.value == 'delivery' %}checked{% endif %} class="text-green-600 focus:ring-green-500" {% if not ops_settings.delivery_active %}disabled{% endif %}>
+                        <span class="{% if not ops_settings.delivery_active %}text-gray-400{% endif %}">Local Delivery</span>
+                    </label>
+                </div>
+
+                {% if not ops_settings.delivery_active %}
+                <p class="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-4">
+                    Delivery is currently paused. Please choose market pickup.
+                </p>
+                {% endif %}
+
+                <div id="delivery-zone-wrapper" class="mt-4 {% if form.fulfillment_method.value != 'delivery' %}hidden{% endif %}">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Delivery zone</label>
+                    <select name="delivery_zone" id="delivery-zone" class="w-full rounded-md border-gray-300 focus:border-green-500 focus:ring-green-500">
+                        <option value="">Select a zone</option>
+                        {% for zone in delivery_zones %}
+                        <option value="{{ zone.id }}" data-fee="{{ zone.base_fee }}" {% if form.delivery_zone.value|stringformat:"s" == zone.id|stringformat:"s" %}selected{% endif %}>
+                            {{ zone.name }} - R{{ zone.base_fee }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% if form.delivery_zone.errors %}
+                    <p class="text-sm text-red-600 mt-1">{{ form.delivery_zone.errors|join:", " }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <h2 class="text-xl font-semibold mb-4">Payment</h2>
+                <p class="text-gray-600">EFT or Cash on Delivery. We'll confirm payment details in your order email.</p>
+            </div>
+
+            <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                Place Order
+            </button>
+        </form>
+    </div>
+
+    <div class="lg:col-span-1">
+        <div class="bg-gray-50 rounded-lg p-6 sticky top-4">
+            <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+            <div class="space-y-4">
+                {% for item in cart_items %}
+                <div class="flex justify-between text-sm">
+                    <div>
+                        <p class="font-medium">{{ item.variant.product.name }}</p>
+                        <p class="text-gray-500">{{ item.variant.name }} x{{ item.quantity }}</p>
+                    </div>
+                    <span>R{{ item.line_total }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="border-t pt-4 mt-4 space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span>Subtotal</span>
+                    <span>R{{ subtotal }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Delivery</span>
+                    <span id="delivery-fee">R0.00</span>
+                </div>
+            </div>
+
+            <div class="border-t pt-4 mt-4">
+                <div class="flex justify-between text-lg font-bold">
+                    <span>Total</span>
+                    <span id="order-total" data-subtotal="{{ subtotal }}">R{{ subtotal }}</span>
+                </div>
+            </div>
+
+            <p class="text-sm text-gray-500 mt-4 text-center">Items are reserved for 15 minutes.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const deliveryWrapper = document.getElementById('delivery-zone-wrapper');
+    const deliverySelect = document.getElementById('delivery-zone');
+    const deliveryFeeEl = document.getElementById('delivery-fee');
+    const orderTotalEl = document.getElementById('order-total');
+    const subtotal = parseFloat(orderTotalEl.dataset.subtotal);
+
+    function updateDeliveryVisibility() {
+        const method = document.querySelector('input[name="fulfillment_method"]:checked');
+        const isDelivery = method && method.value === 'delivery';
+        deliveryWrapper.classList.toggle('hidden', !isDelivery);
+        updateTotals();
+    }
+
+    function updateTotals() {
+        const method = document.querySelector('input[name="fulfillment_method"]:checked');
+        let fee = 0;
+        if (method && method.value === 'delivery' && deliverySelect) {
+            const selected = deliverySelect.options[deliverySelect.selectedIndex];
+            fee = parseFloat(selected?.dataset?.fee || 0);
+        }
+        deliveryFeeEl.textContent = `R${fee.toFixed(2)}`;
+        orderTotalEl.textContent = `R${(subtotal + fee).toFixed(2)}`;
+    }
+
+    document.querySelectorAll('input[name="fulfillment_method"]').forEach((input) => {
+        input.addEventListener('change', updateDeliveryVisibility);
+    });
+
+    if (deliverySelect) {
+        deliverySelect.addEventListener('change', updateTotals);
+    }
+
+    updateDeliveryVisibility();
+</script>
+{% endblock %}

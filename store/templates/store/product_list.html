@@ -1,0 +1,36 @@
+{% extends 'store/base.html' %}
+{% load cart_tags %}
+
+{% block title %}All Products - Homtini Farm{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="mb-8">
+    <h1 class="text-3xl font-bold mb-4">{% if current_category %}{{ current_category.name }}{% else %}All Products{% endif %}</h1>
+    
+    <!-- Category Filter -->
+    <div class="flex flex-wrap gap-2">
+        <a href="{% url 'store:product_list' %}" class="px-4 py-2 rounded-full {% if not current_category %}bg-green-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} transition">
+            All
+        </a>
+        {% for category in categories %}
+        <a href="{% url 'store:category' category.slug %}" class="px-4 py-2 rounded-full {% if current_category == category %}bg-green-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %} transition">
+            {{ category.name }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Products Grid -->
+{% if products %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    {% for product in products %}
+    {% include 'partials/product_card.html' with product=product %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-12">
+    <p class="text-gray-500 text-lg">No products found.</p>
+</div>
+{% endif %}
+{% endblock %}

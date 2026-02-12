@@ -1,0 +1,121 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'harvestadmin:index' %}">{{ site_header|default:_('Django administration') }}</a></h1>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Harvest Mode - Quick Stock Entry</h1>
+    
+    <div class="module aligned">
+        <h2>Add New Harvest</h2>
+        <form method="post" action="">
+            {% csrf_token %}
+            <fieldset class="module aligned">
+                {% for field in form %}
+                <div class="form-row{% if field.errors %} errors{% endif %}">
+                    <div{% if field.is_checkbox %} class="checkbox-row"{% endif %}>
+                        {{ field.errors }}
+                        {% if field.is_checkbox %}
+                            {{ field }}{{ field.label_tag }}
+                        {% else %}
+                            {{ field.label_tag }}
+                            {{ field }}
+                        {% endif %}
+                        {% if field.help_text %}
+                            <p class="help">{{ field.help_text|safe }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </fieldset>
+            <div class="submit-row">
+                <input type="submit" value="Add Harvest" class="default" name="_save">
+            </div>
+        </form>
+    </div>
+    
+    <div class="module">
+        <h2>Recent Harvests</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity Added</th>
+                    <th>Notes</th>
+                    <th>Added By</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for harvest in recent_harvests %}
+                <tr>
+                    <td>{{ harvest.product.name }}</td>
+                    <td>+{{ harvest.quantity_change }} {{ harvest.product.unit_type }}</td>
+                    <td>{{ harvest.notes|default:"-" }}</td>
+                    <td>{{ harvest.created_by|default:"System" }}</td>
+                    <td>{{ harvest.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center;">No recent harvests</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .form-row {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+    }
+    .form-row label {
+        display: inline-block;
+        width: 160px;
+        font-weight: bold;
+    }
+    .form-row input, .form-row select, .form-row textarea {
+        padding: 6px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        min-width: 300px;
+    }
+    .submit-row {
+        padding: 10px;
+        background: #f8f8f8;
+        border-top: 1px solid #eee;
+    }
+    .submit-row input {
+        background: #417690;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    .submit-row input:hover {
+        background: #205067;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+    th, td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+    th {
+        background: #f8f8f8;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

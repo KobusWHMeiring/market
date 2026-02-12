@@ -1,0 +1,26 @@
+{% if variant %}
+    {% include 'partials/pos_variant_button.html' %}
+{% else %}
+<div id="variant-btn-{{ variant_id }}">
+    <button type="button" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-left bg-slate-100 text-slate-400 cursor-not-allowed" disabled>
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-[0.7rem] uppercase tracking-[0.2em] opacity-80">Unavailable</p>
+                <p class="text-base font-semibold">Variant</p>
+            </div>
+            <span class="text-lg font-bold">R0.00</span>
+        </div>
+        <p class="text-xs mt-2 text-slate-500">Please refresh the POS.</p>
+    </button>
+</div>
+{% endif %}
+
+{% if product %}
+<div id="product-stock-{{ product.id }}" hx-swap-oob="outerHTML">
+    {% include 'partials/pos_stock_badge.html' %}
+</div>
+{% endif %}
+
+<div id="pos-status" hx-swap-oob="outerHTML" class="mt-6 rounded-xl border px-4 py-3 text-sm {% if status_level == 'success' %}border-emerald-400/40 bg-emerald-500/10 text-emerald-100{% else %}border-rose-400/40 bg-rose-500/10 text-rose-100{% endif %}">
+    {{ status_message }}
+</div>

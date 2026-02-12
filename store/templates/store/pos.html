@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market POS - Homtini Farm</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <style>
+        body {
+            font-family: "Source Sans 3", system-ui, sans-serif;
+        }
+        h1, h2, h3, .pos-title {
+            font-family: "Space Grotesk", system-ui, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(34,197,94,0.18),rgba(15,23,42,0))] pointer-events-none"></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 py-6">
+        <header class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <p class="text-xs uppercase tracking-[0.3em] text-emerald-200">Market POS</p>
+                <h1 class="pos-title text-3xl font-semibold">Sedgefield Stall</h1>
+                {% if ops_settings.next_delivery_date %}
+                <p class="text-sm text-slate-300 mt-1">Next delivery: {{ ops_settings.next_delivery_date }}</p>
+                {% endif %}
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs uppercase tracking-widest text-slate-400">Status</span>
+                <span class="px-3 py-1 rounded-full text-sm font-semibold {% if market_closed %}bg-rose-500/20 text-rose-200 border border-rose-500/40{% else %}bg-emerald-500/20 text-emerald-200 border border-emerald-500/40{% endif %}">
+                    {% if market_closed %}Market Closed{% else %}Market Open{% endif %}
+                </span>
+            </div>
+        </header>
+
+        <div id="pos-status" class="mt-6 rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-sm">
+            {% if market_closed %}
+            <span class="text-rose-200">POS sales are disabled while the market is closed.</span>
+            {% else %}
+            <span class="text-emerald-200">Ready for sales.</span>
+            {% endif %}
+        </div>
+
+        {% if market_closed %}
+        <div class="mt-8 rounded-2xl border border-slate-800 bg-slate-900/60 px-6 py-8 text-center">
+            <h2 class="pos-title text-2xl font-semibold">Market Closed</h2>
+            <p class="text-slate-300 mt-2">Open the market toggle in Ops Settings to enable POS sales.</p>
+        </div>
+        {% else %}
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for product in products %}
+            <section class="rounded-2xl bg-white text-slate-900 shadow-lg shadow-emerald-500/10">
+                <div class="border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+                    <div>
+                        <h2 class="pos-title text-lg font-semibold">{{ product.name }}</h2>
+                        <p class="text-xs uppercase tracking-[0.2em] text-slate-500">{{ product.unit_type }}</p>
+                    </div>
+                    <div id="product-stock-{{ product.id }}">
+                        {% include 'partials/pos_stock_badge.html' %}
+                    </div>
+                </div>
+                <div class="grid gap-3 p-4">
+                    {% for variant in product.variants.all %}
+                        {% if variant.is_weight_based %}
+                            {% include 'partials/pos_weight_form.html' %}
+                        {% else %}
+                            {% include 'partials/pos_variant_button.html' %}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i += 1) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === `${name}=`) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        document.body.addEventListener('htmx:configRequest', (event) => {
+            event.detail.headers['X-CSRFToken'] = getCookie('csrftoken');
+        });
+    </script>
+</body>
+</html>
